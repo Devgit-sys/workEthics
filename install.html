@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Install WorkEthics — Productivity Dashboard</title>
+    <meta name="description" content="Install the WorkEthics productivity monitoring dashboard directly to your desktop or mobile device.">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#6366f1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root {
+            --bg-dark:            #020617;
+            --bg-surface:         #0f172a;
+            --bg-surface-2:       #1e293b;
+            --border:             rgba(255, 255, 255, 0.08);
+            --accent:             #6366f1;
+            --accent-hover:       #4f46e5;
+            --accent-glow:        rgba(99, 102, 241, 0.45);
+            --color-green:        #10b981;
+            --color-green-bg:     rgba(16, 185, 129, 0.12);
+            --text:               #f8fafc;
+            --text-muted:         #94a3b8;
+            --text-dim:           #64748b;
+            --radius-sm:          8px;
+            --radius-md:          14px;
+            --radius-lg:          20px;
+            --radius-xl:          28px;
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Animated mesh background ── */
+        .bg-mesh {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .bg-mesh::before {
+            content: '';
+            position: absolute;
+            top: -30%;
+            left: -20%;
+            width: 70vw;
+            height: 70vw;
+            background: radial-gradient(circle, rgba(99,102,241,0.18) 0%, transparent 65%);
+            animation: driftA 18s ease-in-out infinite alternate;
+        }
+        .bg-mesh::after {
+            content: '';
+            position: absolute;
+            bottom: -20%;
+            right: -10%;
+            width: 55vw;
+            height: 55vw;
+            background: radial-gradient(circle, rgba(16,185,129,0.12) 0%, transparent 65%);
+            animation: driftB 22s ease-in-out infinite alternate;
+        }
+        @keyframes driftA {
+            from { transform: translate(0, 0) scale(1); }
+            to   { transform: translate(6vw, 4vh) scale(1.1); }
+        }
+        @keyframes driftB {
+            from { transform: translate(0, 0) scale(1); }
+            to   { transform: translate(-5vw, -3vh) scale(1.08); }
+        }
+
+        /* ── Page wrapper ── */
+        .page {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 960px;
+            padding: 40px 24px 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 56px;
+        }
+
+        /* ── Hero ── */
+        .hero {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            animation: fadeUp 0.7s ease both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .app-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(99,102,241,0.12);
+            border: 1px solid rgba(99,102,241,0.25);
+            padding: 6px 14px;
+            border-radius: var(--radius-xl);
+            font-size: 13px;
+            font-weight: 600;
+            color: #a5b4fc;
+            letter-spacing: 0.3px;
+        }
+        .app-badge i { font-size: 15px; }
+
+        .app-icon {
+            width: 96px;
+            height: 96px;
+            background: linear-gradient(135deg, var(--accent) 0%, #818cf8 100%);
+            border-radius: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            box-shadow: 0 0 0 1px rgba(99,102,241,0.3), 0 0 40px var(--accent-glow);
+            animation: iconPulse 4s ease-in-out infinite;
+        }
+        @keyframes iconPulse {
+            0%, 100% { box-shadow: 0 0 0 1px rgba(99,102,241,0.3), 0 0 40px rgba(99,102,241,0.4); }
+            50%       { box-shadow: 0 0 0 1px rgba(99,102,241,0.5), 0 0 60px rgba(99,102,241,0.6); }
+        }
+
+        .hero h1 {
+            font-size: clamp(32px, 5vw, 52px);
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            line-height: 1.1;
+            background: linear-gradient(135deg, #f8fafc 30%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero p {
+            max-width: 540px;
+            color: var(--text-muted);
+            font-size: 17px;
+            line-height: 1.65;
+        }
+
+        /* ── Install card ── */
+        .install-card {
+            width: 100%;
+            max-width: 560px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 36px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            animation: fadeUp 0.7s 0.15s ease both;
+            box-shadow: 0 24px 48px -12px rgba(0,0,0,0.5);
+        }
+
+        .steps-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+        }
+
+        .steps {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .step {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 14px 16px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .step:hover {
+            background: rgba(99,102,241,0.06);
+            border-color: rgba(99,102,241,0.2);
+        }
+
+        .step-num {
+            flex-shrink: 0;
+            width: 26px;
+            height: 26px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 1px;
+        }
+
+        .step-body strong {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        .step-body span {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* ── Install button ── */
+        .btn-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn {
+            position: relative;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 18px 32px;
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            overflow: hidden;
+            transition: background 0.3s cubic-bezier(0.4,0,0.2,1),
+                        transform 0.2s cubic-bezier(0.4,0,0.2,1),
+                        box-shadow 0.3s cubic-bezier(0.4,0,0.2,1);
+            box-shadow: 0 8px 24px var(--accent-glow);
+            letter-spacing: -0.2px;
+        }
+
+        /* Shine sweep */
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(120deg, transparent, rgba(255,255,255,0.22), transparent);
+            transition: left 0.55s ease;
+        }
+        .btn:hover::before { left: 100%; }
+
+        .btn:hover:not(:disabled) {
+            background: var(--accent-hover);
+            transform: translateY(-3px) scale(1.01);
+            box-shadow: 0 14px 36px rgba(99,102,241,0.55);
+        }
+        .btn:active:not(:disabled) {
+            transform: translateY(-1px) scale(0.98);
+        }
+        .btn:disabled { cursor: not-allowed; }
+
+        .btn i { font-size: 22px; flex-shrink: 0; }
+
+        /* Loading state */
+        .btn.btn-loading {
+            background: #334155;
+            box-shadow: none;
+        }
+        /* Success state */
+        .btn.btn-success {
+            background: var(--color-green);
+            box-shadow: 0 8px 24px rgba(16,185,129,0.4);
+            animation: successBounce 0.4s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        @keyframes successBounce {
+            from { transform: scale(0.95); }
+            to   { transform: scale(1); }
+        }
+
+        /* Ripple */
+        .ripple {
+            position: absolute;
+            background: rgba(255,255,255,0.35);
+            border-radius: 50%;
+            transform: scale(0);
+            animation: rippleAnim 0.65s linear;
+            pointer-events: none;
+        }
+        @keyframes rippleAnim {
+            to { transform: scale(4); opacity: 0; }
+        }
+
+        .btn-hint {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-dim);
+        }
+        .btn-hint a { color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }
+
+        /* Already installed state */
+        .installed-state {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+            background: var(--color-green-bg);
+            border: 1px solid rgba(16,185,129,0.25);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-green);
+        }
+        .installed-state.visible { display: flex; }
+        .installed-state i { font-size: 22px; }
+
+        /* ── Features grid ── */
+        .features {
+            width: 100%;
+            animation: fadeUp 0.7s 0.3s ease both;
+        }
+        .features-title {
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+            margin-bottom: 20px;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        .feature-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+        }
+        .feature-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px -6px rgba(0,0,0,0.3);
+            border-color: rgba(99,102,241,0.2);
+        }
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .fi-blue   { background: rgba(59,130,246,0.12);  color: #60a5fa; }
+        .fi-indigo { background: rgba(99,102,241,0.12);  color: #a5b4fc; }
+        .fi-green  { background: rgba(16,185,129,0.12);  color: #34d399; }
+        .fi-purple { background: rgba(139,92,246,0.12);  color: #c084fc; }
+
+        .feature-card h4 { font-size: 14px; font-weight: 600; }
+        .feature-card p  { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+        /* ── Footer ── */
+        .footer {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-dim);
+            animation: fadeUp 0.7s 0.45s ease both;
+        }
+        .footer a {
+            color: var(--text-muted);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        /* ── Spinner ── */
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .spin { animation: spin 1s linear infinite; display: inline-block; }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-mesh" aria-hidden="true"></div>
+
+    <div class="page">
+        <!-- Hero Section -->
+        <div class="hero">
+            <div class="app-badge">
+                <i class="ph ph-sparkle"></i>
+                Progressive Web App
+            </div>
+            <div class="app-icon">
+                <i class="ph-fill ph-chart-polar"></i>
+            </div>
+            <h1>WorkEthics</h1>
+            <p>Your intelligent productivity monitoring dashboard. Install it directly to your desktop or home screen for instant, offline-ready access.</p>
+        </div>
+
+        <!-- Install Card -->
+        <div class="install-card">
+            <p class="steps-label">How to install</p>
+
+            <div class="steps" id="steps-container">
+                <!-- Steps updated dynamically based on platform -->
+            </div>
+
+            <div class="btn-wrap">
+                <!-- Already installed banner (shown after install) -->
+                <div class="installed-state" id="installed-banner">
+                    <i class="ph-fill ph-check-circle"></i>
+                    <span>WorkEthics is installed on your device!</span>
+                </div>
+
+                <button class="btn" id="installBtn" aria-label="Install WorkEthics application">
+                    <i class="ph ph-download-simple" id="btn-icon"></i>
+                    <span id="btn-text">Install Application</span>
+                </button>
+
+                <p class="btn-hint" id="btn-hint">
+                    Free to install &nbsp;·&nbsp; No account required &nbsp;·&nbsp;
+                    <a href="/" id="open-link">Or open in browser →</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Feature Highlights -->
+        <div class="features">
+            <p class="features-title">What's included</p>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon fi-blue"><i class="ph ph-chart-line-up"></i></div>
+                    <h4>Live Dashboard</h4>
+                    <p>Real-time productivity metrics and team activity at a glance.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon fi-indigo"><i class="ph ph-monitor"></i></div>
+                    <h4>Screenshot Monitor</h4>
+                    <p>Automated screenshot capture with activity scoring.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon fi-green"><i class="ph ph-clock"></i></div>
+                    <h4>Time Tracking</h4>
+                    <p>Detailed timesheets with idle detection and break logging.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon fi-purple"><i class="ph ph-wifi-slash"></i></div>
+                    <h4>Offline Ready</h4>
+                    <p>Service worker caching keeps the app available even offline.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            WorkEthics Monitoring &copy; 2026 &nbsp;·&nbsp;
+            <a href="/">Open Dashboard</a> &nbsp;·&nbsp;
+            <a href="/install.html">Installation Guide</a>
+        </footer>
+    </div>
+
+    <script>
+        /* ─── Platform Detection ─── */
+        const isIOS     = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        const isMac     = /macintosh/i.test(navigator.userAgent) && !isIOS;
+        const isAndroid = /android/i.test(navigator.userAgent);
+        const isChrome  = /chrome/i.test(navigator.userAgent) && !/edg/i.test(navigator.userAgent);
+        const isEdge    = /edg/i.test(navigator.userAgent);
+
+        const stepsContainer = document.getElementById('steps-container');
+
+        function renderSteps(steps) {
+            stepsContainer.innerHTML = steps.map((s, i) => `
+                <div class="step">
+                    <div class="step-num">${i + 1}</div>
+                    <div class="step-body">
+                        <strong>${s.title}</strong>
+                        <span>${s.desc}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        if (isIOS) {
+            renderSteps([
+                { title: 'Open in Safari', desc: 'This page must be open in Safari — other browsers do not support install on iOS.' },
+                { title: 'Tap the Share button', desc: 'Tap the Share icon (⎋) at the bottom of the Safari toolbar.' },
+                { title: 'Select "Add to Home Screen"', desc: 'Scroll down in the share sheet and tap "Add to Home Screen".' },
+                { title: 'Confirm & Launch', desc: 'Tap "Add" in the top-right corner. WorkEthics will appear on your home screen.' },
+            ]);
+        } else if (isAndroid) {
+            renderSteps([
+                { title: 'Tap the install button below', desc: 'Your browser will show a native installation prompt.' },
+                { title: 'Tap "Install" or "Add to Home Screen"', desc: 'Accept the browser prompt to install the app.' },
+                { title: 'Launch from your home screen', desc: 'Find the WorkEthics icon on your home screen or app drawer.' },
+            ]);
+        } else if (isEdge) {
+            renderSteps([
+                { title: 'Click the install button below', desc: 'Microsoft Edge will show an installation prompt.' },
+                { title: 'Or use the Edge toolbar', desc: 'Click the "+" (App available) icon in the address bar if visible.' },
+                { title: 'Click "Install" in the dialog', desc: 'Confirm the Edge install dialog. The app opens in its own window.' },
+            ]);
+        } else {
+            renderSteps([
+                { title: 'Click the "Install Application" button', desc: 'Your browser will show a native installation prompt.' },
+                { title: 'Confirm the installation prompt', desc: 'Click "Install" in the browser dialog that appears.' },
+                { title: 'Launch from your desktop or taskbar', desc: 'WorkEthics will open in its own app window.' },
+            ]);
+        }
+
+        /* ─── Install Prompt Logic ─── */
+        let deferredPrompt = null;
+        const installBtn   = document.getElementById('installBtn');
+        const btnIcon      = document.getElementById('btn-icon');
+        const btnText      = document.getElementById('btn-text');
+        const btnHint      = document.getElementById('btn-hint');
+        const installedBanner = document.getElementById('installed-banner');
+
+        function setButtonState(state) {
+            installBtn.className = 'btn';
+            installBtn.disabled  = false;
+
+            if (state === 'ready') {
+                btnIcon.className = 'ph ph-download-simple';
+                btnText.textContent = 'Install Application';
+                installBtn.style.display = 'inline-flex';
+            } else if (state === 'loading') {
+                installBtn.classList.add('btn-loading');
+                installBtn.disabled = true;
+                btnIcon.className = 'ph ph-circle-notch spin';
+                btnText.textContent = 'Installing…';
+            } else if (state === 'success') {
+                installBtn.classList.add('btn-success');
+                btnIcon.className = 'ph-fill ph-check-circle';
+                btnText.textContent = 'Installed Successfully!';
+                installBtn.disabled = true;
+            } else if (state === 'unavailable') {
+                installBtn.style.display = 'none';
+                installedBanner.classList.add('visible');
+            } else if (state === 'manual') {
+                btnIcon.className = 'ph ph-info';
+                btnText.textContent = 'See Install Steps Above';
+                installBtn.style.background = 'var(--bg-surface-2, #1e293b)';
+                installBtn.style.boxShadow  = 'none';
+                installBtn.style.border     = '1px solid var(--border)';
+            }
+        }
+
+        // Capture prompt before browser discards it
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            console.log('[WorkEthics] PWA install prompt available.');
+        });
+
+        // Ripple helper
+        installBtn.addEventListener('pointerdown', function(e) {
+            const rect = this.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height) * 1.5;
+            const x = e.clientX - rect.left - size / 2;
+            const y = e.clientY - rect.top  - size / 2;
+            const ripple = document.createElement('span');
+            ripple.className = 'ripple';
+            ripple.style.cssText = `width:${size}px;height:${size}px;left:${x}px;top:${y}px`;
+            this.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 700);
+        });
+
+        // Main click handler
+        installBtn.addEventListener('click', async () => {
+            if (!deferredPrompt) {
+                // No browser prompt available — guide the user manually
+                if (isIOS) {
+                    setButtonState('manual');
+                    btnText.textContent = 'Use Safari Share → Add to Home Screen';
+                } else {
+                    setButtonState('manual');
+                }
+                return;
+            }
+
+            setButtonState('loading');
+
+            try {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                deferredPrompt = null;
+
+                if (outcome === 'accepted') {
+                    setButtonState('success');
+                } else {
+                    // User dismissed — reset to ready
+                    setTimeout(() => setButtonState('ready'), 1000);
+                }
+            } catch (err) {
+                console.error('[WorkEthics] Install error:', err);
+                setButtonState('ready');
+            }
+        });
+
+        // App successfully installed (fires after prompt accepted + app install done)
+        window.addEventListener('appinstalled', () => {
+            setButtonState('unavailable');
+            console.log('[WorkEthics] App installed via appinstalled event.');
+        });
+
+        // Check if already running as installed PWA
+        if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+            setButtonState('unavailable');
+        }
+    </script>
+</body>
+</html>
